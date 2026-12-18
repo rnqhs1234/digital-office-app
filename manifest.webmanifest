@@ -1,0 +1,16 @@
+{
+  "name": "디지털 오피스",
+  "short_name": "디지털 오피스",
+  "description": "비서실장에게 지시하고 보고받는 나의 AI 컴퍼니",
+  "lang": "ko",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10233b",
+  "theme_color": "#10233b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

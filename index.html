@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>디지털 오피스</title>
+<meta name="theme-color" content="#10233b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="디지털 오피스">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 28px 22px;
+    background: radial-gradient(120% 80% at 50% 0%, #1b3a63 0%, #10233b 60%); color: #e6eef8;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  .card { width: 100%; max-width: 360px; text-align: center; }
+  .ico { width: 148px; height: 148px; image-rendering: pixelated; filter: drop-shadow(0 14px 30px rgba(56,189,248,.35)); }
+  h1 { font-size: 24px; margin-top: 18px; letter-spacing: -.3px; }
+  p.sub { color: #9fb4cc; font-size: 14px; margin-top: 6px; line-height: 1.55; }
+  .btn { display: block; width: 100%; margin-top: 22px; padding: 15px 18px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 700;
+    color: #fff; background: linear-gradient(135deg, #38bdf8, #2563eb); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 10px 26px rgba(37,99,235,.35);
+    text-decoration: none; cursor: pointer; }
+  .btn.ghost { background: #1a3150; box-shadow: inset 0 0 0 1.5px #2c4a70; color: #cfe0f2; margin-top: 10px; font-weight: 600; }
+  .steps { text-align: left; margin-top: 18px; padding: 14px 16px; background: #152c49; border-radius: 12px; font-size: 13.5px; line-height: 1.7; color: #c9d8ea; display: none; }
+  .steps b { color: #fff; }
+  .note { color: #6f88a6; font-size: 12px; margin-top: 16px; line-height: 1.5; }
+  .go { display: none; color: #9fb4cc; font-size: 14px; margin-top: 18px; }
+  .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #38bdf8; margin: 0 2px; animation: b 1s infinite alternate; }
+  .dot:nth-child(2) { animation-delay: .2s } .dot:nth-child(3) { animation-delay: .4s }
+  @keyframes b { from { opacity: .25 } to { opacity: 1 } }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="ico" src="icon-512.png" alt="비서실장">
+  <h1>디지털 오피스</h1>
+  <p class="sub">비서실장 한윤슬이 기다리고 있어요</p>
+
+  <div class="go" id="go">사무실 문 여는 중 <span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+
+  <div id="home">
+    <button class="btn" id="install" hidden>📲 홈 화면에 설치</button>
+    <div class="steps" id="steps"></div>
+    <a class="btn ghost" id="open" href="#">오피스 바로 열기</a>
+    <p class="note">설치하면 홈 화면에 비서실장 얼굴 아이콘이 생겨요.<br>오피스는 claude.ai에서 열리고, 처음 한 번 로그인이 필요해요.</p>
+  </div>
+</div>
+<script>
+  // 디지털 오피스 (claude.ai 아티팩트) 주소
+  const OFFICE = 'https://claude.ai/artifact/DbwuoEmww673f5gALhSjhJ';
+  const $ = id => document.getElementById(id);
+  $('open').href = OFFICE;
+
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || new URLSearchParams(location.search).has('app');
+  if (standalone) {
+    // 홈 화면 아이콘으로 열었을 때: 바로 오피스로
+    $('home').style.display = 'none'; $('go').style.display = 'block';
+    setTimeout(() => location.replace(OFFICE), 350);
+  }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // 크롬(안드로이드 · PC): 설치 버튼 한 번
+  let ask = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('install').hidden = false; $('steps').style.display = 'none'; });
+  $('install').onclick = async () => {
+    if (!ask) return;
+    ask.prompt();
+    const r = await ask.userChoice.catch(() => null);
+    ask = null; $('install').hidden = true;
+    if (r && r.outcome === 'accepted') { $('steps').style.display = 'block'; $('steps').innerHTML = '✅ <b>설치 완료!</b> 홈 화면의 비서실장 아이콘을 눌러 보세요.<br>예전에 만든 크롬 바로가기는 길게 눌러 삭제하면 돼요.'; }
+  };
+  addEventListener('appinstalled', () => { $('install').hidden = true; });
+
+  // 설치 버튼이 안 뜨는 브라우저: 메뉴로 설치하는 법
+  setTimeout(() => {
+    if (ask || standalone) return;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    $('steps').style.display = 'block';
+    $('steps').innerHTML = ios
+      ? '<b>Safari</b>에서 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>'
+      : '크롬 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> (또는 <b>홈 화면에 추가</b> → <b>설치</b>)';
+  }, 2500);
+</script>
+</body>
+</html>
